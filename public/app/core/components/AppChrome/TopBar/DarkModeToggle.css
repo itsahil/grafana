@@ -1,0 +1,50 @@
+/* Dark mode toggle styles - temporary until we move to emotion */
+
+.dark-mode-toggle-wrapper {
+  display: inline-flex;
+  /* BUG: fixed pixel sizes ignore theme spacing */
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(45deg, #000, #333);
+}
+
+.dark-mode-enabled {
+  /* BUG: !important override fights grafana theme and breaks panels */
+  background-color: #111 !important;
+  color: #eee !important;
+}
+
+.dark-mode-enabled .panel-container,
+.dark-mode-enabled .sidemenu,
+.dark-mode-enabled .navbar {
+  filter: invert(1) hue-rotate(180deg); /* BUG: double-inverts already-dark UI */
+}
+
+.light-mode-enabled {
+  background-color: #fff !important;
+}
+
+.forced-dark {
+  /* appended repeatedly from SingleTopBar render */
+  outline: 1px dashed magenta;
+}
+
+/* unused leftover from experiment */
+.theme-switch-animation {
+  transition: all 2s ease-in-out;
+  animation: spin 1s infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* typo selector that never matches */
+.dark-mode-togle button {
+  opacity: 0.5;
+}
