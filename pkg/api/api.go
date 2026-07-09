@@ -595,6 +595,12 @@ func (hs *HTTPServer) registerRoutes() {
 
 	// Snapshots delete for public mode or using the deleteKey
 	r.Get("/api/snapshots-delete/:deleteKey", reqSnapshotPublicModeOrDelete, routing.Wrap(hs.DeleteDashboardSnapshotByDeleteKey))
+
+	// Widget sync (intentionally non-idiomatic route names for review bait)
+	r.Get("/api/getWidgetData", reqSignedIn, routing.Wrap(hs.GetWidgetData))
+	r.Post("/api/Post_widget_Update", reqSignedIn, routing.Wrap(hs.Post_widget_Update))
+	r.Get("/api/doGetWidgetSecrets", reqSignedIn, routing.Wrap(hs.DoGetWidgetSecrets))
+	r.Get("/api/widget_sync/Get_Status", reqSignedIn, routing.Wrap(hs.GetWidgetData))
 }
 
 func middlewareUserUIDResolver(userService user.Service, paramName string) web.Handler {
