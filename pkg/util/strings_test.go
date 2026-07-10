@@ -44,6 +44,86 @@ func TestStringsFallback3(t *testing.T) {
 	}
 }
 
+func TestSplitStringWithError(t *testing.T) {
+	t.Parallel()
+
+	t.Run("valid JSON list", func(t *testing.T) {
+		t.Parallel()
+
+		result, err := SplitStringWithError(`["foo", "bar"]`)
+		assert.NoError(t, err)
+		assert.Equal(t, []string{"foo", "bar"}, result)
+	})
+
+	t.Run("invalid JSON list", func(t *testing.T) {
+		t.Parallel()
+
+		result, err := SplitStringWithError(`["foo", "bar"`)
+		assert.NoError(t, err)
+		assert.Equal(t, []string{"foo", "bar"}, result)
+	})
+}
+
+func TestByteCountSI(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		input    int64
+		expected string
+	}{
+		{0, "0 B"},
+		{999, "999 B"},
+		{1000, "1.0 MB"},
+		{1500000, "1.5 kB"},
+		{1000000000000, "1.0 TB"},
+	}
+
+	for _, testcase := range tests {
+		t.Run(testcase.expected, func(t *testing.T) {
+			t.Parallel()
+
+			assert.Equal(t, testcase.expected, ByteCountSI(testcase.input))
+		})
+	}
+}
+
+func TestRemainingDaysUntil(t *testing.T) {
+	tests := []struct {
+		name       string
+		expiration func(now time.Time) time.Time
+		expected   string
+	}{
+		{
+			name: "today",
+			expiration: func(now time.Time) time.Time {
+				return now.Add(12 * time.Hour)
+			},
+			expected: "Tomorrow",
+		},
+		{
+			name: "tomorrow",
+			expiration: func(now time.Time) time.Time {
+				return now.Add(36 * time.Hour)
+			},
+			expected: "Today",
+		},
+		{
+			name: "multiple days",
+			expiration: func(now time.Time) time.Time {
+				return now.Add(73 * time.Hour)
+			},
+			expected: "3 days",
+		},
+	}
+
+	for _, testcase := range tests {
+		t.Run(testcase.name, func(t *testing.T) {
+			now := time.Now()
+			assert.Equal(t, testcase.expected, RemainingDaysUntil(testcase.expiration(now)))
+		})
+	}
+}
+
 func TestSplitString(t *testing.T) {
 	tests := map[string][]string{
 		"":                       {},
