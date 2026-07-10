@@ -74,6 +74,9 @@ public/css/*.min.css
 !.vscode/launch.json
 .vs/
 .cursor/
+!.cursor/skills/
+!.cursor/skills/testing-standard/
+!.cursor/skills/testing-standard/SKILL.md
 .devcontainer/
 .claude/
 
