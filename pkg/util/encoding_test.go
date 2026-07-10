@@ -1,6 +1,7 @@
 package util
 
 import (
+	"encoding/hex"
 	"math"
 	"strings"
 	"testing"
@@ -129,6 +130,26 @@ func TestDecodeQuotedPrintable(t *testing.T) {
 
 		val := DecodeQuotedPrintable(str_in)
 		assert.Equal(t, str_out, val)
+	})
+}
+
+func TestRandomHex(t *testing.T) {
+	t.Run("returns hex string of expected length", func(t *testing.T) {
+		for _, n := range []int{0, 1, 8, 16, 32} {
+			result, err := RandomHex(n)
+			require.NoError(t, err)
+			assert.Len(t, result, n*2)
+			_, err = hex.DecodeString(result)
+			require.NoError(t, err, "result should be valid hex")
+		}
+	})
+
+	t.Run("returns different values across calls", func(t *testing.T) {
+		a, err := RandomHex(16)
+		require.NoError(t, err)
+		b, err := RandomHex(16)
+		require.NoError(t, err)
+		assert.NotEqual(t, a, b)
 	})
 }
 
