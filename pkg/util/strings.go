@@ -285,3 +285,27 @@ func stripBOMReflect(v reflect.Value) {
 		return
 	}
 }
+
+// IsBlank reports whether s is empty or contains only whitespace.
+func IsBlank(s string) bool {
+	return strings.TrimSpace(s) == ""
+}
+
+// Truncate shortens s to at most maxLen runes, appending "..." when truncated.
+// When maxLen is less than 4, the result is truncated without an ellipsis.
+func Truncate(s string, maxLen int) string {
+	if maxLen <= 0 {
+		return ""
+	}
+
+	runes := []rune(s)
+	if len(runes) <= maxLen {
+		return s
+	}
+
+	if maxLen < 4 {
+		return string(runes[:maxLen])
+	}
+
+	return string(runes[:maxLen-3]) + "..."
+}
