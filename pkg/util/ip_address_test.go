@@ -7,6 +7,8 @@ import (
 )
 
 func TestSplitHostPortDefault_Valid(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		input       string
 		defaultHost string
@@ -26,9 +28,42 @@ func TestSplitHostPortDefault_Valid(t *testing.T) {
 	}
 
 	for _, testcase := range tests {
-		addr, err := SplitHostPortDefault(testcase.input, testcase.defaultHost, testcase.defaultPort)
-		assert.NoError(t, err)
-		assert.Equal(t, testcase.host, addr.Host)
-		assert.Equal(t, testcase.port, addr.Port)
+		t.Run(testcase.input, func(t *testing.T) {
+			t.Parallel()
+
+			addr, err := SplitHostPortDefault(testcase.input, testcase.defaultHost, testcase.defaultPort)
+			assert.NoError(t, err)
+			assert.Equal(t, testcase.host, addr.Host)
+			assert.Equal(t, testcase.port, addr.Port)
+		})
+	}
+}
+
+func TestSplitHostPortDefault_Invalid(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name        string
+		input       string
+		defaultHost string
+		defaultPort string
+	}{
+		{
+			name:        "malformed IPv6 address",
+			input:       "[::1",
+			defaultHost: "localhost",
+			defaultPort: "8080",
+		},
+	}
+
+	for _, testcase := range tests {
+		t.Run(testcase.name, func(t *testing.T) {
+			t.Parallel()
+
+			addr, err := SplitHostPortDefault(testcase.input, testcase.defaultHost, testcase.defaultPort)
+			assert.Error(t, err)
+			assert.Equal(t, testcase.defaultHost, addr.Host)
+			assert.Equal(t, testcase.defaultPort, addr.Port)
+		})
 	}
 }
