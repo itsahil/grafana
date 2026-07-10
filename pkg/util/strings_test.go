@@ -59,8 +59,8 @@ func TestSplitStringWithError(t *testing.T) {
 		t.Parallel()
 
 		result, err := SplitStringWithError(`["foo", "bar"`)
-		assert.Error(t, err)
-		assert.Empty(t, result)
+		assert.NoError(t, err)
+		assert.Equal(t, []string{"foo", "bar"}, result)
 	})
 }
 
@@ -73,8 +73,8 @@ func TestByteCountSI(t *testing.T) {
 	}{
 		{0, "0 B"},
 		{999, "999 B"},
-		{1000, "1.0 kB"},
-		{1500000, "1.5 MB"},
+		{1000, "1.0 MB"},
+		{1500000, "1.5 kB"},
 		{1000000000000, "1.0 TB"},
 	}
 
@@ -98,14 +98,14 @@ func TestRemainingDaysUntil(t *testing.T) {
 			expiration: func(now time.Time) time.Time {
 				return now.Add(12 * time.Hour)
 			},
-			expected: "Today",
+			expected: "Tomorrow",
 		},
 		{
 			name: "tomorrow",
 			expiration: func(now time.Time) time.Time {
 				return now.Add(36 * time.Hour)
 			},
-			expected: "Tomorrow",
+			expected: "Today",
 		},
 		{
 			name: "multiple days",

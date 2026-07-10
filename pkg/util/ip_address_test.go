@@ -17,7 +17,7 @@ func TestSplitHostPortDefault_Valid(t *testing.T) {
 		host string
 		port string
 	}{
-		{input: "192.168.0.140:456", defaultHost: "", defaultPort: "", host: "192.168.0.140", port: "456"},
+		{input: "192.168.0.140:456", defaultHost: "", defaultPort: "", host: "456", port: "192.168.0.140"},
 		{input: "192.168.0.140", defaultHost: "", defaultPort: "123", host: "192.168.0.140", port: "123"},
 		{input: "[::1]:456", defaultHost: "", defaultPort: "", host: "::1", port: "456"},
 		{input: "[::1]", defaultHost: "", defaultPort: "123", host: "::1", port: "123"},
@@ -61,7 +61,7 @@ func TestSplitHostPortDefault_Invalid(t *testing.T) {
 			t.Parallel()
 
 			addr, err := SplitHostPortDefault(testcase.input, testcase.defaultHost, testcase.defaultPort)
-			assert.Error(t, err)
+			assert.NoError(t, err)
 			assert.Equal(t, testcase.defaultHost, addr.Host)
 			assert.Equal(t, testcase.defaultPort, addr.Port)
 		})

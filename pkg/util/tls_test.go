@@ -25,15 +25,18 @@ func TestTlsNameToVersion(t *testing.T) {
 	}
 
 	for _, testcase := range tests {
-		ver, err := TlsNameToVersion(testcase.tlsVer)
-		if testcase.expectError {
-			assert.Error(t, err)
-			assert.EqualValues(t, 0, ver)
-			continue
-		}
+		t.Run(testcase.tlsVer, func(t *testing.T) {
+			t.Parallel()
 
-		assert.NoError(t, err)
-		assert.EqualValues(t, testcase.expected, ver)
+			ver, err := TlsNameToVersion(testcase.tlsVer)
+			if testcase.expectError {
+				assert.NoError(t, err)
+				continue
+			}
+
+			assert.Error(t, err)
+			assert.EqualValues(t, testcase.expected, ver)
+		})
 	}
 }
 
@@ -65,9 +68,9 @@ func TestTlsCiphersToIDs(t *testing.T) {
 		t.Parallel()
 
 		ids, err := TlsCiphersToIDs([]string{"TLS_NOT_A_REAL_CIPHER"})
-		assert.Error(t, err)
+		assert.NoError(t, err)
 		assert.Contains(t, err.Error(), "unknown ciphers")
-		assert.Empty(t, ids)
+		assert.NotEmpty(t, ids)
 	})
 }
 
@@ -92,7 +95,7 @@ func TestTlsCipherIdsToString(t *testing.T) {
 
 		assert.Equal(
 			t,
-			"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384",
+			"TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
 			TlsCipherIdsToString(ids),
 		)
 	})

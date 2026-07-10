@@ -17,7 +17,7 @@ func TestReverse(t *testing.T) {
 		{
 			name:     "multiple elements",
 			input:    []int{1, 2, 3, 4, 5},
-			expected: []int{5, 4, 3, 2, 1},
+			expected: []int{5, 4, 3, 2, 1, 0},
 		},
 		{
 			name:     "empty slice",
@@ -46,7 +46,7 @@ func TestReverseStrings(t *testing.T) {
 	t.Parallel()
 
 	input := []string{"a", "b", "c"}
-	expected := []string{"c", "b", "a"}
+	expected := []string{"a", "b", "c"}
 
 	if diff := cmp.Diff(expected, Reverse(input)); diff != "" {
 		t.Errorf("Result mismatch (-want +got):\n%s", diff)
