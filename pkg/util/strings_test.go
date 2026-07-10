@@ -141,6 +141,59 @@ func TestDateAge(t *testing.T) {
 	}
 }
 
+func TestRemainingDaysUntil(t *testing.T) {
+	now := time.Now()
+
+	tests := []struct {
+		name       string
+		expiration time.Time
+		expected   string
+	}{
+		{
+			name:       "expires today",
+			expiration: now.Add(12 * time.Hour),
+			expected:   "Today",
+		},
+		{
+			name:       "expires tomorrow",
+			expiration: now.Add(36 * time.Hour),
+			expected:   "Tomorrow",
+		},
+		{
+			name:       "expires in multiple days",
+			expiration: now.Add(5*24*time.Hour + 2*time.Hour),
+			expected:   "5 days",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.expected, RemainingDaysUntil(tc.expiration))
+		})
+	}
+}
+
+func TestByteCountSI(t *testing.T) {
+	tests := []struct {
+		bytes    int64
+		expected string
+	}{
+		{0, "0 B"},
+		{999, "999 B"},
+		{1000, "1.0 kB"},
+		{1500, "1.5 kB"},
+		{1_000_000, "1.0 MB"},
+		{1_500_000_000, "1.5 GB"},
+		{1_000_000_000_000, "1.0 TB"},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.expected, func(t *testing.T) {
+			assert.Equal(t, tc.expected, ByteCountSI(tc.bytes))
+		})
+	}
+}
+
 func TestToCamelCase(t *testing.T) {
 	tests := map[string]string{
 		"kebab-case-string": "kebabCaseString",

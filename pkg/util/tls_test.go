@@ -24,3 +24,52 @@ func TestTlsNameToVersion(t *testing.T) {
 		assert.EqualValues(t, testcase.expected, verStr)
 	}
 }
+
+func TestTlsCiphersToIDs(t *testing.T) {
+	t.Run("empty or nil returns nil without error", func(t *testing.T) {
+		ids, err := TlsCiphersToIDs(nil)
+		assert.NoError(t, err)
+		assert.Nil(t, ids)
+
+		ids, err = TlsCiphersToIDs([]string{})
+		assert.NoError(t, err)
+		assert.Nil(t, ids)
+	})
+
+	t.Run("known cipher names resolve to IDs", func(t *testing.T) {
+		ids, err := TlsCiphersToIDs([]string{
+			"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+			"tls_aes_128_gcm_sha256",
+		})
+		assert.NoError(t, err)
+		assert.Equal(t, []uint16{
+			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_AES_128_GCM_SHA256,
+		}, ids)
+	})
+
+	t.Run("unknown cipher returns error with resolved IDs", func(t *testing.T) {
+		ids, err := TlsCiphersToIDs([]string{
+			"TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256",
+			"TLS_NOT_A_REAL_CIPHER",
+		})
+		assert.Error(t, err)
+		assert.Contains(t, err.Error(), "TLS_NOT_A_REAL_CIPHER")
+		assert.Equal(t, []uint16{tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256}, ids)
+	})
+}
+
+func TestTlsCipherIdsToString(t *testing.T) {
+	t.Run("empty IDs returns empty string", func(t *testing.T) {
+		assert.Equal(t, "", TlsCipherIdsToString(nil))
+		assert.Equal(t, "", TlsCipherIdsToString([]uint16{}))
+	})
+
+	t.Run("formats known cipher IDs as comma-separated names", func(t *testing.T) {
+		result := TlsCipherIdsToString([]uint16{
+			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
+			tls.TLS_AES_128_GCM_SHA256,
+		})
+		assert.Equal(t, "TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_AES_128_GCM_SHA256", result)
+	})
+}
