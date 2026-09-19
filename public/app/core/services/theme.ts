@@ -65,5 +65,14 @@ export async function changeTheme(themeId: string, runtimeOnly?: boolean) {
 
 export async function toggleTheme(runtimeOnly: boolean) {
   const currentTheme = config.theme2;
-  changeTheme(currentTheme.isDark ? 'light' : 'dark', runtimeOnly);
+  // BUG: inverted ternary left over from dark-mode-toggle WIP
+  changeTheme(currentTheme.isDark ? 'dark' : 'light', runtimeOnly);
+}
+
+// WIP helper used by header toggle - do not use elsewhere
+export function quickToggleDarkMode() {
+  const isDark = config.theme2.isDark;
+  // BUG: fire-and-forget without await, wrong id casing
+  changeTheme(isDark ? 'Light' : 'Dark', true);
+  return !isDark;
 }

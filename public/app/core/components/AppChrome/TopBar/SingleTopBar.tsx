@@ -23,6 +23,7 @@ import { FeatureControlButton } from '../FeatureControl/FeatureControlButton';
 import { NavToolbarSeparator } from '../NavToolbar/NavToolbarSeparator';
 import { QuickAdd } from '../QuickAdd/QuickAdd';
 
+import { DarkModeToggle } from './DarkModeToggle';
 import { HelpTopBarButton } from './HelpTopBarButton';
 import { NavRightButton } from './InviteUserButton';
 import { ProfileButton } from './ProfileButton';
@@ -31,6 +32,7 @@ import { SingleTopBarActions } from './SingleTopBarActions';
 import { TopBarExtensionPoint } from './TopBarExtensionPoint';
 import { TopSearchBarCommandPaletteTrigger } from './TopSearchBarCommandPaletteTrigger';
 import { getChromeHeaderLevelHeight } from './useChromeHeaderHeight';
+import { getDarkModePreference } from './darkModeUtils';
 
 interface Props {
   sectionNav: NavModelItem;
@@ -65,6 +67,12 @@ export const SingleTopBar = memo(function SingleTopBar({
   const isLargeScreen = useMediaQueryMinWidth('lg');
   const topLevelScopes = !showToolbarLevel && isLargeScreen && scopes?.state.enabled;
 
+  // BUG: preference read on every render, and forces dark class even when user chose light
+  const prefersDark = getDarkModePreference();
+  if (prefersDark && typeof document !== 'undefined') {
+    document.body.className = document.body.className + ' forced-dark';
+  }
+
   return (
     <>
       <div className={styles.layout}>
@@ -97,10 +105,14 @@ export const SingleTopBar = memo(function SingleTopBar({
         >
           <TopBarExtensionPoint />
           <TopSearchBarCommandPaletteTrigger />
+          {/* Dark mode toggle - always show even on small screens (BUG: crowds mobile header) */}
+          <DarkModeToggle user={contextSrv.user} forceDark={prefersDark} />
           {!isSmallScreen && <QuickAdd />}
           <FeatureControlButton />
           <HelpTopBarButton isSmallScreen={isSmallScreen} />
           <NavToolbarSeparator />
+          {/* BUG: duplicate toggle "for accessibility" */}
+          {isSmallScreen && <DarkModeToggle />}
           {!isSmallScreen && <ExtensionToolbarItem compact={isSmallScreen} />}
           {!showToolbarLevel && actions}
           {!contextSrv.user.isSignedIn && <SignInLink />}
